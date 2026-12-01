@@ -28,26 +28,26 @@ struct RootView: View {
             if !store.meta.onboardingDone && !UserDefaults.standard.bool(forKey: "ur.onboarded.v2") {
                 OnboardingView()
             } else {
-                // 🔴S7.9 标配（2026-11-28 健哥令）：左右滑切换页面——.page 翻页样式+自绘底部导航条（NotaryTrack f88d42d 范本）
-                VStack(spacing: 0) {
-                    TabView(selection: $tab) {
-                        DashboardView().tag(0)
-                        RecordListView().tag(1)
-                        TrendView().tag(2)
-                        LearnView().tag(3)
-                    }
-                    .tabViewStyle(.page(indexDisplayMode: .never))
-
-                    HStack(spacing: 0) {
-                        tabBarButton(icon: "speedometer", label: L("Dashboard", "仪表盘"), idx: 0)
-                        tabBarButton(icon: "square.and.pencil", label: L("Records", "记录"), idx: 1)
-                        tabBarButton(icon: "chart.xyaxis.line", label: L("Trends", "趋势"), idx: 2)
-                        tabBarButton(icon: "book", label: L("Learn", "了解"), idx: 3)
-                    }
-                    .padding(.top, 6)
-                    .padding(.bottom, 2)
-                    .background(.bar)
+                // 🔴2026-12-01 换标准 TabView（健哥拍板）：原 .page 翻页样式四页同时挂载+共用
+                // Store.shared+每页各嵌 NavigationStack——任一页改数据隔壁页导航栏重建，撞 UIKit
+                // 断言 "top item belongs to a different navigation bar"（NotaryTrack 崩溃八轮破案，
+                // 换标准 TabView 真机验证通过 dbae074）。标准 TabView 只渲染当前页=不重建。
+                // 代价：左右滑手势没了（11-28 标配作废，SOP S7.9#1 已改）
+                TabView(selection: $tab) {
+                    DashboardView()
+                        .tag(0)
+                        .tabItem { Label(L("Dashboard", "仪表盘"), systemImage: "speedometer") }
+                    RecordListView()
+                        .tag(1)
+                        .tabItem { Label(L("Records", "记录"), systemImage: "square.and.pencil") }
+                    TrendView()
+                        .tag(2)
+                        .tabItem { Label(L("Trends", "趋势"), systemImage: "chart.xyaxis.line") }
+                    LearnView()
+                        .tag(3)
+                        .tabItem { Label(L("Learn", "了解"), systemImage: "book") }
                 }
+                .tint(.brand)   // 选中色=App 主色（原自绘导航条的 .brand 平移）
                 .onAppear {
                     if !hasLaunchedOnce { hasLaunchedOnce = true }
                     // 2026-11-26：只改 lastOpenedAt（meta 的 didSet 自己会落盘）。
@@ -63,20 +63,6 @@ struct RootView: View {
             if phase == .background {
                 store.save()   // 进后台即全量落盘——杀进程不丢
             }
-        }
-    }
-
-    /// 🔴S7.9 标配：自绘底部导航按钮（滑动切页配对件）
-    private func tabBarButton(icon: String, label: String, idx: Int) -> some View {
-        Button {
-            withAnimation { tab = idx }
-        } label: {
-            VStack(spacing: 2) {
-                Image(systemName: icon).font(.system(size: 20))
-                Text(label).font(.caption2)
-            }
-            .frame(maxWidth: .infinity)
-            .foregroundColor(tab == idx ? .brand : .secondary)
         }
     }
 }
