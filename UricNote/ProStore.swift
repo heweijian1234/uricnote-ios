@@ -10,7 +10,9 @@ import StoreKit
 @MainActor
 final class ProStore: ObservableObject {
 
-    static let productID = "com.zeronelabs.uricnote.pro"
+    // 🔴2026-12-02 换 productId：com.zeronelabs.uricnote.pro 被已删除内购永久占用
+    //（苹果规则：删除的商品 productId 不可复用，健哥 ASC 误删后踩实），换 .lifetime 后缀与 G/N 对齐
+    static let productID = "com.zeronelabs.uricnote.pro.lifetime"
 
     @Published private(set) var isPro = false
     @Published private(set) var product: Product?
