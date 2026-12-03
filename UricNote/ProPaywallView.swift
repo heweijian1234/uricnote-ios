@@ -165,13 +165,21 @@ struct ProPaywallView: View {
     // MARK: 说明
 
     private var legal: some View {
-        Text(L("One-time purchase, not a subscription. Charged to your Apple ID. Restore it any time on any device signed in with the same Apple ID.",
-               "一次性买断，不是订阅。费用由 Apple ID 扣款；换设备后用同一 Apple ID 可随时恢复。"))
+        VStack(spacing: 8) {
+            Text(L("One-time purchase, not a subscription. Charged to your Apple ID. Restore it any time on any device signed in with the same Apple ID.",
+                   "一次性买断，不是订阅。费用由 Apple ID 扣款；换设备后用同一 Apple ID 可随时恢复。"))
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .lineSpacing(2)
+            // 2026-12-03 v1.2：补条款/隐私直链（苹果内购 App 常见合规加分件）
+            HStack(spacing: 16) {
+                Link(L("Terms of Use", "使用条款"), destination: URL(string: "https://vitalkit.app/terms.html")!)
+                Link(L("Privacy Policy", "隐私政策"), destination: URL(string: "https://postwriter.cn/seo/uricnote-privacy.html")!)
+            }
             .font(.caption2)
-            .foregroundColor(.secondary)
-            .multilineTextAlignment(.center)
-            .lineSpacing(2)
-            .padding(.horizontal, 8)
+        }
+        .padding(.horizontal, 8)
     }
 }
 
